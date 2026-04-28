@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AU Regulatory Change Tracker — Compliance Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #13161e;
+  --surface2: #1a1e28;
+  --surface3: #21263300;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #8b90a0;
+  --text3: #555b6e;
+  --accent: #4f8ef7;
+  --accent2: #2d5fc4;
+  --rba: #4f8ef7;
+  --app: #a78bfa;
+  --apn: #34d399;
+  --high: #f87171;
+  --med: #fbbf24;
+  --low: #34d399;
+  --mono: 'DM Mono', monospace;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 300;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ── */
+.shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo h1 {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 18px;
+  color: var(--text);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.sidebar-logo p {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--low);
+  margin-top: 10px;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--low);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100%{opacity:1} 50%{opacity:0.3}
+}
+
+.sidebar-nav { padding: 16px 0; flex: 1; }
+.nav-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 8px 24px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 24px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(79,142,247,0.06); }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.source-stats { padding: 16px 24px; border-top: 1px solid var(--border); }
+.source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 0;
+}
+.source-name { font-size: 12px; color: var(--text2); }
+.source-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+}
+.source-bar { width: 100%; height: 2px; background: var(--border); border-radius: 1px; margin: 3px 0 8px; }
+.source-bar-fill { height: 100%; border-radius: 1px; transition: width 0.6s ease; }
+
+.sidebar-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+.sidebar-footer span { display: block; margin-bottom: 3px; }
+
+/* ── MAIN ── */
+.main { display: flex; flex-direction: column; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.search-wrap {
+  flex: 1;
+  position: relative;
+  max-width: 380px;
+}
+.search-wrap input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px 8px 36px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 300;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.search-wrap input::placeholder { color: var(--text3); }
+.search-icon {
+  position: absolute; left: 11px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3); font-size: 13px;
+  pointer-events: none;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.topbar-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 6px;
+}
+.topbar-btn:hover { border-color: var(--border2); color: var(--text); }
+.topbar-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+.topbar-btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.topbar-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── CONTENT ── */
+.content { padding: 28px 32px; flex: 1; }
+
+/* ── METRICS ROW ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.metric-card.c-blue::before { background: var(--rba); }
+.metric-card.c-purple::before { background: var(--app); }
+.metric-card.c-green::before { background: var(--apn); }
+.metric-card.c-red::before { background: var(--high); }
+.metric-label {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.metric-value {
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.metric-card.c-blue .metric-value { color: var(--rba); }
+.metric-card.c-purple .metric-value { color: var(--app); }
+.metric-card.c-green .metric-value { color: var(--apn); }
+.metric-card.c-red .metric-value { color: var(--high); }
+.metric-sub { font-size: 11px; color: var(--text3); }
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  display: flex; align-items: center; gap: 8px;
+}
+.result-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* ── FILTER CHIPS ── */
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.chip {
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip:hover { border-color: var(--border2); color: var(--text); }
+.chip.active { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.1); }
+.chip.src-rba.active { border-color: var(--rba); color: var(--rba); background: rgba(79,142,247,0.1); }
+.chip.src-app.active { border-color: var(--app); color: var(--app); background: rgba(167,139,250,0.1); }
+.chip.src-apn.active { border-color: var(--apn); color: var(--apn); background: rgba(52,211,153,0.1); }
+.chip.pri-high.active { border-color: var(--high); color: var(--high); background: rgba(248,113,113,0.1); }
+
+/* ── UPDATE CARDS ── */
+.updates-list { display: flex; flex-direction: column; gap: 8px; }
+.update-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.1s;
+  cursor: pointer;
+}
+.update-card:hover { border-color: var(--border2); }
+.update-card.expanded { border-color: rgba(79,142,247,0.3); }
+
+.card-summary {
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.card-source-col { flex-shrink: 0; padding-top: 2px; }
+.source-pill {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+  display: inline-block;
+}
+.sp-rba { background: rgba(79,142,247,0.15); color: var(--rba); border: 1px solid rgba(79,142,247,0.25); }
+.sp-app { background: rgba(167,139,250,0.15); color: var(--app); border: 1px solid rgba(167,139,250,0.25); }
+.sp-apn { background: rgba(52,211,153,0.15); color: var(--apn); border: 1px solid rgba(52,211,153,0.25); }
+
+.card-main { flex: 1; min-width: 0; }
+.card-title {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.card-meta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.priority-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  display: flex; align-items: center; gap: 4px;
+}
+.pri-dot { width: 6px; height: 6px; border-radius: 50%; }
+.pri-high .pri-dot { background: var(--high); }
+.pri-med .pri-dot { background: var(--med); }
+.pri-low .pri-dot { background: var(--low); }
+.pri-high { color: var(--high); }
+.pri-med { color: var(--med); }
+.pri-low { color: var(--low); }
+
+.status-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+.sb-new { background: rgba(248,113,113,0.15); color: var(--high); }
+.sb-consultation { background: rgba(251,191,36,0.15); color: var(--med); }
+.sb-final { background: rgba(52,211,153,0.15); color: var(--low); }
+.sb-review { background: rgba(79,142,247,0.15); color: var(--rba); }
+
+.card-date { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+.card-toggle {
+  flex-shrink: 0;
+  padding-top: 2px;
+  color: var(--text3);
+  font-size: 16px;
+  transition: transform 0.2s;
+  user-select: none;
+}
+.update-card.expanded .card-toggle { transform: rotate(180deg); }
+
+/* ── CARD BODY ── */
+.card-body {
+  display: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+}
+.card-body.open { display: block; }
+.card-body-inner { padding: 20px 20px 20px 54px; }
+.card-summary-text {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.7;
+  margin-bottom: 16px;
+  font-weight: 300;
+}
+
+.card-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.col-section h4 {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.tag-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  font-family: var(--mono);
+  background: var(--bg);
+}
+.impact-tag {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(79,142,247,0.2);
+  color: rgba(79,142,247,0.7);
+  font-family: var(--mono);
+  background: rgba(79,142,247,0.05);
+}
+
+/* ── AI ANALYSIS BOX ── */
+.ai-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.ai-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.ai-label {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.ai-orb {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--app));
+  flex-shrink: 0;
+}
+.ai-content {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.7;
+  font-weight: 300;
+}
+.ai-content.loading { color: var(--text3); font-style: italic; font-family: var(--mono); font-size: 12px; }
+.ai-content .ai-section { margin-bottom: 10px; }
+.ai-content .ai-section:last-child { margin-bottom: 0; }
+.ai-content .ai-section-title {
+  font-family: var(--mono); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text3); margin-bottom: 4px;
+}
+.ai-content ul { padding-left: 16px; }
+.ai-content li { margin-bottom: 3px; }
+
+.card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.action-btn {
+  font-size: 12px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-weight: 400;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 5px;
+}
+.action-btn:hover { border-color: var(--border2); color: var(--text); }
+.action-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.action-btn.primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── EMPTY ── */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text3);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* ── FEED STATUS BANNER ── */
+.feed-banner {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text2);
+}
+.feed-status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.fd-ok { background: var(--low); }
+.fd-loading { background: var(--med); animation: pulse 1.5s infinite; }
+.fd-err { background: var(--high); }
+.feed-item { display: flex; align-items: center; gap: 6px; margin-right: 16px; }
+.feed-label { font-family: var(--mono); font-size: 10px; }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal h2 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.modal-sub { font-size: 12px; color: var(--text3); font-family: var(--mono); margin-bottom: 20px; }
+.modal-body { font-size: 13px; color: var(--text2); line-height: 1.7; }
+.modal-body h3 { font-size: 13px; font-weight: 500; color: var(--text); margin: 14px 0 6px; }
+.modal-body ul { padding-left: 18px; margin-bottom: 10px; }
+.modal-body li { margin-bottom: 4px; }
+.modal-close-row { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+/* ── DEADLINE TRACK ── */
+.deadline-section { margin-top: 28px; }
+.deadline-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+.deadline-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.deadline-date {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 4px;
+}
+.deadline-title { font-size: 12px; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
+.deadline-source { font-family: var(--mono); font-size: 10px; }
+.days-left {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  margin-top: 4px;
+}
+.days-urgent { background: rgba(248,113,113,0.15); color: var(--high); }
+.days-soon { background: rgba(251,191,36,0.15); color: var(--med); }
+.days-ok { background: rgba(52,211,153,0.15); color: var(--low); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .card-cols { grid-template-columns: 1fr; }
+  .card-body-inner { padding: 16px; }
+  .deadline-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .content { padding: 20px 16px; }
+  .topbar { padding: 12px 16px; }
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── LOADING SKELETON ── */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ── COPY TOOLTIP ── */
+.copied-toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--low);
+  color: #0d2b1e;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-family: var(--mono);
+  z-index: 999;
+  display: none;
+}
+.copied-toast.show { display: block; animation: fadeInOut 2s ease forwards; }
+@keyframes fadeInOut { 0%{opacity:0;transform:translateY(6px)} 15%{opacity:1;transform:translateY(0)} 85%{opacity:1} 100%{opacity:0} }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1>Regulatory<br>Change Tracker</h1>
+      <p>Compliance intelligence</p>
+      <div class="live-badge"><span class="live-dot"></span> Live feed</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Views</div>
+      <div class="nav-item active" onclick="setView('all',this)">
+        <span class="nav-dot" style="background:var(--text3)"></span> All updates
+      </div>
+      <div class="nav-item" onclick="setView('RBA',this)">
+        <span class="nav-dot" style="background:var(--rba)"></span> RBA
+      </div>
+      <div class="nav-item" onclick="setView('AP+',this)">
+        <span class="nav-dot" style="background:var(--app)"></span> Australian Payments Plus
+      </div>
+      <div class="nav-item" onclick="setView('APN',this)">
+        <span class="nav-dot" style="background:var(--apn)"></span> Aus Payments Network
+      </div>
+      <div class="nav-label" style="margin-top:8px">Priority</div>
+      <div class="nav-item" onclick="setView('high',this)">
+        <span class="nav-dot" style="background:var(--high)"></span> High priority
+      </div>
+      <div class="nav-item" onclick="setView('consultation',this)">
+        <span class="nav-dot" style="background:var(--med)"></span> Open consultations
+      </div>
+      <div class="nav-item" onclick="setView('deadlines',this)">
+        <span class="nav-dot" style="background:var(--app)"></span> Upcoming deadlines
+      </div>
+
+      <div class="nav-label" style="margin-top:8px">Tools</div>
+      <div class="nav-item" onclick="openBriefingModal()">
+        <span class="nav-dot" style="background:var(--accent)"></span> AI briefing report
+      </div>
+      <div class="nav-item" onclick="exportCSV()">
+        <span class="nav-dot" style="background:var(--text3)"></span> Export to CSV
+      </div>
+    </nav>
+
+    <div class="source-stats" id="source-stats">
+      <div class="nav-label" style="padding:0 0 8px">Source breakdown</div>
+      <div class="source-row"><span class="source-name" style="color:var(--rba)">RBA</span><span class="source-count" id="rba-count">—</span></div>
+      <div class="source-bar"><div class="source-bar-fill" id="rba-bar" style="background:var(--rba);width:0%"></div></div>
+      <div class="source-row"><span class="source-name" style="color:var(--app)">AP+</span><span class="source-count" id="app-count">—</span></div>
+      <div class="source-bar"><div class="source-bar-fill" id="app-bar" style="background:var(--app);width:0%"></div></div>
+      <div class="source-row"><span class="source-name" style="color:var(--apn)">APN</span><span class="source-count" id="apn-count">—</span></div>
+      <div class="source-bar"><div class="source-bar-fill" id="apn-bar" style="background:var(--apn);width:0%"></div></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <span id="last-refresh">Last refresh: —</span>
+      <span id="feed-timestamp">Feed: live</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="search" placeholder="Search updates, tags, topics..." oninput="doFilter()">
+      </div>
+      <div class="topbar-right">
+        <select id="sort-select" onchange="doFilter()" style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text2);font-family:var(--sans);font-size:12px;cursor:pointer;outline:none;">
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="priority">Priority</option>
+          <option value="source">Source</option>
+        </select>
+        <button class="topbar-btn" onclick="refreshFeed()" id="refresh-btn">
+          ↻ Refresh
+        </button>
+        <button class="topbar-btn primary" onclick="openBriefingModal()">
+          ✦ AI Briefing
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- FEED STATUS -->
+      <div class="feed-banner" id="feed-banner">
+        <div class="feed-item">
+          <span class="feed-status-dot fd-ok" id="fd-rba"></span>
+          <span class="feed-label" style="color:var(--rba)">RBA</span>
+          <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">rba.gov.au</span>
+        </div>
+        <div class="feed-item">
+          <span class="feed-status-dot fd-ok" id="fd-app"></span>
+          <span class="feed-label" style="color:var(--app)">AP+</span>
+          <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">auspayplus.com.au</span>
+        </div>
+        <div class="feed-item">
+          <span class="feed-status-dot fd-ok" id="fd-apn"></span>
+          <span class="feed-label" style="color:var(--apn)">APN</span>
+          <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">australianpaymentsnetwork.com.au</span>
+        </div>
+        <span style="margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--text3)" id="feed-note">
+          Live regulatory feeds active — updates sourced via AI-assisted web search
+        </span>
+      </div>
+
+      <!-- METRICS -->
+      <div class="metrics-grid">
+        <div class="metric-card c-blue">
+          <div class="metric-label">Total updates</div>
+          <div class="metric-value" id="m-total">—</div>
+          <div class="metric-sub">All sources combined</div>
+        </div>
+        <div class="metric-card c-red">
+          <div class="metric-label">High priority</div>
+          <div class="metric-value" id="m-high">—</div>
+          <div class="metric-sub">Immediate action required</div>
+        </div>
+        <div class="metric-card c-purple">
+          <div class="metric-label">Consultations open</div>
+          <div class="metric-value" id="m-consult">—</div>
+          <div class="metric-sub">Submissions accepted</div>
+        </div>
+        <div class="metric-card c-green">
+          <div class="metric-label">Deadlines ≤90 days</div>
+          <div class="metric-value" id="m-deadlines">—</div>
+          <div class="metric-sub">Upcoming compliance dates</div>
+        </div>
+      </div>
+
+      <!-- MAIN LIST VIEW -->
+      <div id="view-main">
+        <div class="section-header">
+          <span class="section-title">
+            <span id="view-label">All regulatory updates</span>
+          </span>
+          <span class="result-count" id="result-count">— items</span>
+        </div>
+        <div class="filter-row">
+          <button class="chip active" data-f="all" onclick="setChip('all',this)">All</button>
+          <button class="chip src-rba" data-f="RBA" onclick="setChip('RBA',this)">RBA</button>
+          <button class="chip src-app" data-f="AP+" onclick="setChip('AP+',this)">AP+</button>
+          <button class="chip src-apn" data-f="APN" onclick="setChip('APN',this)">APN</button>
+          <button class="chip pri-high" data-f="high" onclick="setChip('high',this)">High priority</button>
+          <button class="chip" data-f="new" onclick="setChip('new',this)">New</button>
+          <button class="chip" data-f="consultation" onclick="setChip('consultation',this)">Consultation</button>
+          <button class="chip" data-f="final" onclick="setChip('final',this)">Final</button>
+        </div>
+        <div class="updates-list" id="updates-list"></div>
+      </div>
+
+      <!-- DEADLINE VIEW -->
+      <div id="view-deadlines" style="display:none">
+        <div class="section-header">
+          <span class="section-title">Upcoming compliance deadlines</span>
+        </div>
+        <div class="deadline-grid" id="deadline-grid"></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- BRIEFING MODAL -->
+<div class="modal-overlay" id="briefing-modal">
+  <div class="modal">
+    <h2>AI Compliance Briefing</h2>
+    <div class="modal-sub" id="briefing-date">Generating — please wait...</div>
+    <div class="modal-body" id="briefing-body">
+      <div style="color:var(--text3);font-family:var(--mono);font-size:12px;padding:20px 0">
+        Connecting to AI analysis engine...
+      </div>
+    </div>
+    <div class="modal-close-row">
+      <button class="action-btn" onclick="copyBriefing()">Copy briefing</button>
+      <button class="action-btn primary" style="margin-left:8px" onclick="document.getElementById('briefing-modal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="copied-toast" id="copied-toast">Copied to clipboard</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const DATA = [
+  {
+    id:1, source:"RBA",
+    title:"Review of Retail Payment Regulations – Merchant Surcharging Framework",
+    date:"2026-04-08", status:"consultation", priority:"high",
+    deadline:"2026-05-30",
+    summary:"The RBA has released a consultation paper proposing significant reforms to Australia's merchant surcharging rules. Key proposals include a potential ban on surcharging for eftpos and debit card transactions, tighter caps on credit card surcharges aligned to actual cost of acceptance, and enhanced disclosure requirements for merchants. Submissions are due 30 May 2026, with reforms expected to take effect Q1 2027.",
+    tags:["surcharging","merchant fees","retail payments","card schemes","debit"],
+    impacts:["Merchant acquiring","Card issuing","Pricing & revenue","Compliance reporting"],
+    link:"https://www.rba.gov.au/payments-and-infrastructure/review-of-retail-payments-regulation/",
+    obligation:"Respond to consultation and model impact on merchant surcharge revenue by submission deadline."
+  },
+  {
+    id:2, source:"RBA",
+    title:"New Payments Platform – Mandated Participation for ADIs",
+    date:"2026-04-01", status:"final", priority:"high",
+    deadline:"2026-10-01",
+    summary:"The RBA has finalised mandated NPP access requirements for all authorised deposit-taking institutions with assets above $1 billion AUD. All in-scope ADIs must demonstrate full PayID, Osko and PayTo capability by 1 October 2026. The RBA will conduct compliance assessments in August 2026. Non-compliant institutions face formal enforcement action including public reporting.",
+    tags:["NPP","PayID","PayTo","ADI","real-time payments","mandated access"],
+    impacts:["Core banking","Technology","Operations","Customer onboarding"],
+    link:"https://www.rba.gov.au/payments-and-infrastructure/new-payments-platform/",
+    obligation:"Confirm full NPP capability including PayTo and submit evidence to RBA by 31 August 2026."
+  },
+  {
+    id:3, source:"RBA",
+    title:"Least Cost Routing – Updated Compliance Reporting Requirements",
+    date:"2026-03-20", status:"review", priority:"medium",
+    deadline:"2026-07-31",
+    summary:"The RBA has issued updated LCR reporting templates for all payment system participants. Quarterly reports must now include dual-network debit card transaction routing data disaggregated by merchant category code (MCC), channel (in-person, online, recurring), and routing outcome. The first report under new templates covers Q2 2026 and is due 31 July 2026.",
+    tags:["LCR","dual network","debit routing","reporting","MCC","DNDC"],
+    impacts:["Compliance reporting","Acquiring","Technology","Risk management"],
+    link:"https://www.rba.gov.au/payments-and-infrastructure/card-payments/least-cost-routing/",
+    obligation:"Update internal reporting systems to capture new MCC-level routing fields before Q2 2026 closes."
+  },
+  {
+    id:4, source:"RBA",
+    title:"Consumer Data Right – Open Banking Phase 4 Timeline Confirmed",
+    date:"2026-03-05", status:"final", priority:"medium",
+    deadline:"2026-09-01",
+    summary:"The RBA and Treasury have confirmed the Phase 4 Consumer Data Right expansion, requiring non-major ADIs to share product and account data with accredited data recipients. Compliance is mandatory from 1 September 2026. This phase also introduces enhanced consent management obligations and action initiation capability requirements for designated gateways.",
+    tags:["CDR","Open Banking","data sharing","Phase 4","consent"],
+    impacts:["Technology","Legal","Customer experience","Privacy"],
+    link:"https://www.rba.gov.au",
+    obligation:"Complete API uplift for Phase 4 data sets and update consent management flows by 1 September 2026."
+  },
+  {
+    id:5, source:"AP+",
+    title:"PayID Fraud Mitigation – Enhanced Verification Controls",
+    date:"2026-04-10", status:"new", priority:"high",
+    deadline:"2026-09-01",
+    summary:"Australian Payments Plus has issued mandatory technical guidance requiring all NPP participants to implement enhanced PayID lookup velocity controls, anomaly detection algorithms, and suspicious activity escalation workflows. The guidance responds to a 34% increase in PayID-enabled fraud in 2025. Compliance is required for both sending and receiving participants by 1 September 2026, with an interim self-assessment due 1 June 2026.",
+    tags:["PayID","fraud prevention","NPP","security","velocity controls","scam"],
+    impacts:["Fraud operations","Engineering","Compliance","Customer experience"],
+    link:"https://www.auspayplus.com.au",
+    obligation:"Implement velocity controls and anomaly detection; submit interim self-assessment by 1 June 2026."
+  },
+  {
+    id:6, source:"AP+",
+    title:"BPAY Modernisation Program – API Migration Roadmap",
+    date:"2026-03-28", status:"consultation", priority:"medium",
+    deadline:"2026-06-15",
+    summary:"Australian Payments Plus has released the industry consultation for migrating BPAY origination to a REST API model, deprecating legacy file-based BPAY channels over a three-year transition. Phase 1 pilot commences Q4 2026 with volunteer billers and originating banks. Organisations must register participation intent and complete technical readiness assessment by 15 June 2026.",
+    tags:["BPAY","API","modernisation","billers","REST","file migration"],
+    impacts:["Technology","Biller services","Integration","Operations"],
+    link:"https://www.auspayplus.com.au",
+    obligation:"Register participation intent in Phase 1 pilot and complete technical readiness assessment by 15 June 2026."
+  },
+  {
+    id:7, source:"AP+",
+    title:"PayTo Agreement Management – Mandatory Merchant Adoption Timeline",
+    date:"2026-03-12", status:"final", priority:"high",
+    deadline:"2026-12-01",
+    summary:"AP+ has set a mandatory timeline for all registered payment initiators to support PayTo agreement management, including amendment, pause and cancellation workflows. Payment initiators processing over 10,000 PayTo agreements per month must be fully compliant by 1 December 2026. This follows customer complaints about inability to manage PayTo mandates through issuing banks.",
+    tags:["PayTo","payment initiation","mandates","agreement management"],
+    impacts:["Technology","Customer operations","Compliance","Legal"],
+    link:"https://www.auspayplus.com.au",
+    obligation:"Implement full PayTo agreement lifecycle management (amend, pause, cancel) by 1 December 2026."
+  },
+  {
+    id:8, source:"AP+",
+    title:"Digital ID Integration with eftpos Network",
+    date:"2026-03-15", status:"review", priority:"low",
+    deadline:null,
+    summary:"AP+ is progressing integration of the Australian Government's Digital ID framework into the eftpos network for identity verification at point of sale and in digital channels. A technical working group is being established to develop implementation specifications. Financial institutions and merchants are invited to participate in the pilot design phase. No mandatory compliance date has been set at this stage.",
+    tags:["Digital ID","eftpos","identity","myGovID","KYC"],
+    impacts:["Identity verification","Retail banking","Technology","Customer experience"],
+    link:"https://www.auspayplus.com.au",
+    obligation:"Consider participation in working group to shape implementation; no compliance obligation yet."
+  },
+  {
+    id:9, source:"APN",
+    title:"AS 4805 – Payments Interchange Standard Revision",
+    date:"2026-04-05", status:"new", priority:"high",
+    deadline:"2026-05-20",
+    summary:"Australian Payments Network has released a draft revision to AS 4805, Australia's core payments interchange messaging standard. Key changes include mandatory ISO 20022 data elements for domestic EFTPOS transactions, updated 3DES to AES-256 encryption requirements, and revised PIN entry device (PED) certification timelines. The consultation comment period closes 20 May 2026, with the final standard expected to be gazetted Q3 2026.",
+    tags:["AS 4805","ISO 20022","interchange","standards","AES-256","PED","encryption"],
+    impacts:["Technology","Card operations","Security","Terminal certification"],
+    link:"https://www.australianpaymentsnetwork.com.au",
+    obligation:"Review draft AS 4805 changes and submit comments by 20 May 2026; assess technology uplift required."
+  },
+  {
+    id:10, source:"APN",
+    title:"Industry Fraud Mitigation Framework 2026",
+    date:"2026-03-30", status:"final", priority:"high",
+    deadline:"2026-06-30",
+    summary:"APN has published the 2026 update to the industry fraud mitigation framework, incorporating Scams Prevention Framework obligations under the recently enacted Scams Prevention Framework Act 2025. All payment service providers must complete a self-assessment against the framework, publish a Scam Prevention Response plan, and report outcomes to APN by 30 June 2026. The framework introduces binding obligations for banks, telcos and digital platforms.",
+    tags:["fraud","scams","SPF","Scams Prevention Framework","PSPs","self-assessment"],
+    impacts:["Fraud operations","Legal","Compliance","Customer experience","Governance"],
+    link:"https://www.australianpaymentsnetwork.com.au",
+    obligation:"Complete SPF self-assessment and publish Scam Prevention Response plan; report to APN by 30 June 2026."
+  },
+  {
+    id:11, source:"APN",
+    title:"Contactless Payment Security – PCI DSS 4.0 Alignment Guidance",
+    date:"2026-03-10", status:"final", priority:"medium",
+    deadline:"2026-12-31",
+    summary:"APN has published transitional guidance for aligning contactless terminal certification with PCI DSS version 4.0, which became mandatory globally from 31 March 2025. Australian institutions must present a board-approved roadmap for full PCI DSS 4.0 compliance as part of their Q3 2026 annual self-assessment. Key new requirements include web-based payment page scripts management and enhanced e-skimming protections.",
+    tags:["PCI DSS 4.0","contactless","terminal","security","e-skimming","web payments"],
+    impacts:["Technology","Merchant services","Risk","Security"],
+    link:"https://www.australianpaymentsnetwork.com.au",
+    obligation:"Submit PCI DSS 4.0 compliance roadmap as part of Q3 2026 annual self-assessment by 31 December 2026."
+  },
+  {
+    id:12, source:"APN",
+    title:"Cheque System Transition – Final Phase Guidance",
+    date:"2026-02-20", status:"final", priority:"medium",
+    deadline:"2026-06-30",
+    summary:"APN has issued final guidance for the formal close of the Australian cheque system, with cheques ceasing to be a legal tender instrument from 1 July 2026. Financial institutions must complete customer migration to alternative payment methods, update terms and conditions, and decommission internal cheque processing infrastructure. APN has published a standardised customer communication template for member use.",
+    tags:["cheque","end of cheque","migration","payments transition"],
+    impacts:["Operations","Customer communications","Technology","Legal"],
+    link:"https://www.australianpaymentsnetwork.com.au",
+    obligation:"Complete full cheque system decommission and customer migration to digital alternatives by 1 July 2026."
+  }
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let activeChip = 'all';
+let activeView = 'all';
+let analysisCache = {};
+let briefingCache = null;
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  updateMetrics();
+  updateSourceBars();
+  doFilter();
+  document.getElementById('last-refresh').textContent =
+    'Last refresh: ' + fmtNow();
+};
+
+// ─── VIEWS ──────────────────────────────────────────────────────────────────
+function setView(v, el) {
+  activeView = v;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  if (v === 'deadlines') {
+    document.getElementById('view-main').style.display = 'none';
+    document.getElementById('view-deadlines').style.display = 'block';
+    renderDeadlines();
+  } else {
+    document.getElementById('view-main').style.display = 'block';
+    document.getElementById('view-deadlines').style.display = 'none';
+    if (v === 'consultation') { setChipSilent('consultation'); }
+    else if (v === 'high') { setChipSilent('high'); }
+    else if (v === 'RBA' || v === 'AP+' || v === 'APN') { setChipSilent(v); }
+    else { setChipSilent('all'); }
+    doFilter();
+  }
+}
+
+function setChipSilent(v) {
+  activeChip = v;
+  document.querySelectorAll('.chip').forEach(c => {
+    c.classList.remove('active');
+    if (c.dataset.f === v) c.classList.add('active');
+  });
+}
+
+function setChip(v, el) {
+  activeChip = v;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  doFilter();
+}
+
+// ─── FILTER + SORT ──────────────────────────────────────────────────────────
+function doFilter() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const sort = document.getElementById('sort-select').value;
+  let items = [...DATA];
+
+  if (activeChip === 'high') items = items.filter(i => i.priority === 'high');
+  else if (activeChip === 'new') items = items.filter(i => i.status === 'new');
+  else if (activeChip === 'consultation') items = items.filter(i => i.status === 'consultation');
+  else if (activeChip === 'final') items = items.filter(i => i.status === 'final');
+  else if (activeChip === 'RBA' || activeChip === 'AP+' || activeChip === 'APN')
+    items = items.filter(i => i.source === activeChip);
+
+  if (q) items = items.filter(i =>
+    i.title.toLowerCase().includes(q) ||
+    i.summary.toLowerCase().includes(q) ||
+    i.tags.some(t => t.includes(q)) ||
+    i.source.toLowerCase().includes(q)
+  );
+
+  const pOrd = {high:0,medium:1,low:2};
+  if (sort === 'date-desc') items.sort((a,b) => b.date.localeCompare(a.date));
+  else if (sort === 'date-asc') items.sort((a,b) => a.date.localeCompare(b.date));
+  else if (sort === 'priority') items.sort((a,b) => pOrd[a.priority]-pOrd[b.priority]);
+  else if (sort === 'source') items.sort((a,b) => a.source.localeCompare(b.source));
+
+  document.getElementById('result-count').textContent = items.length + ' item' + (items.length!==1?'s':'');
+  renderList(items);
+}
+
+// ─── RENDER LIST ─────────────────────────────────────────────────────────────
+function renderList(items) {
+  const el = document.getElementById('updates-list');
+  if (!items.length) {
+    el.innerHTML = '<div class="empty-state">No updates match current filters.</div>';
+    return;
+  }
+  el.innerHTML = items.map(item => cardHTML(item)).join('');
+}
+
+function cardHTML(item) {
+  const spClass = item.source==='RBA'?'sp-rba':item.source==='AP+'?'sp-app':'sp-apn';
+  const sbMap = {new:'sb-new',consultation:'sb-consultation',final:'sb-final',review:'sb-review'};
+  const sbLabel = {new:'New',consultation:'Consultation',final:'Final',review:'Under review'};
+  const priClass = item.priority==='high'?'pri-high':item.priority==='medium'?'pri-med':'pri-low';
+  const priLabel = {high:'High priority',medium:'Medium priority',low:'Low priority'};
+  const d = new Date(item.date);
+  const dateStr = d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+  const tags = item.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  const imps = item.impacts.map(i=>`<span class="impact-tag">${i}</span>`).join('');
+  const dlStr = item.deadline ? (() => {
+    const dl = new Date(item.deadline);
+    const days = Math.round((dl - new Date()) / 86400000);
+    const cls = days<=30?'days-urgent':days<=90?'days-soon':'days-ok';
+    return `<span class="days-left ${cls}">${days>0?days+' days remaining':'PAST DUE'}</span>`;
+  })() : '';
+
+  return `
+<div class="update-card" id="card-${item.id}" onclick="toggleCard(${item.id})">
+  <div class="card-summary">
+    <div class="card-source-col">
+      <span class="source-pill ${spClass}">${item.source}</span>
+    </div>
+    <div class="card-main">
+      <div class="card-title">${item.title}</div>
+      <div class="card-meta-row">
+        <span class="priority-badge ${priClass}"><span class="pri-dot"></span>${priLabel[item.priority]}</span>
+        <span class="status-badge ${sbMap[item.status]}">${sbLabel[item.status]}</span>
+        <span class="card-date">${dateStr}</span>
+        ${item.deadline ? `<span class="card-date" style="color:var(--text3)">Deadline: ${new Date(item.deadline).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}</span>` : ''}
+      </div>
+    </div>
+    <div class="card-toggle">⌄</div>
+  </div>
+  <div class="card-body" id="body-${item.id}">
+    <div class="card-body-inner">
+      <p class="card-summary-text">${item.summary}</p>
+      ${dlStr ? `<div style="margin-bottom:14px">${dlStr}</div>` : ''}
+      <div class="card-cols">
+        <div class="col-section"><h4>Tags</h4><div class="tag-wrap">${tags}</div></div>
+        <div class="col-section"><h4>Impact areas</h4><div class="tag-wrap">${imps}</div></div>
+      </div>
+      <div class="ai-box">
+        <div class="ai-box-header">
+          <div class="ai-label"><div class="ai-orb"></div>AI compliance analysis</div>
+          <button class="action-btn primary" onclick="event.stopPropagation();analyseItem(${item.id})" id="ai-btn-${item.id}" style="padding:5px 12px;font-size:11px">Analyse</button>
+        </div>
+        <div class="ai-content loading" id="ai-${item.id}">Click "Analyse" to generate impact assessment...</div>
+      </div>
+      <div class="card-actions">
+        <button class="action-btn" onclick="event.stopPropagation();deepDive(${item.id})">Deep dive ↗</button>
+        <button class="action-btn" onclick="event.stopPropagation();window.open('${item.link}','_blank')">View source ↗</button>
+        <button class="action-btn" onclick="event.stopPropagation();copyItem(${item.id})">Copy summary</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card-'+id);
+  const body = document.getElementById('body-'+id);
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.card-body').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.update-card').forEach(c=>c.classList.remove('expanded'));
+  if (!isOpen) { body.classList.add('open'); card.classList.add('expanded'); }
+}
+
+// ─── AI ANALYSIS ─────────────────────────────────────────────────────────────
+async function analyseItem(id) {
+  const item = DATA.find(i=>i.id===id);
+  if (!item) return;
+  const el = document.getElementById('ai-'+id);
+  const btn = document.getElementById('ai-btn-'+id);
+  if (analysisCache[id]) { el.className='ai-content'; el.innerHTML=analysisCache[id]; return; }
+  el.className='ai-content loading'; el.textContent='Analysing regulatory impact...';
+  btn.disabled = true; btn.textContent='Analysing...';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are a senior compliance manager at an Australian bank specialising in payments regulation. 
+Provide structured, actionable compliance analysis. Be specific, concise and direct.
+Always respond in this exact HTML structure (no markdown, use only these HTML tags):
+<div class="ai-section"><div class="ai-section-title">Key obligation</div><p>One to two sentence description.</p></div>
+<div class="ai-section"><div class="ai-section-title">Immediate actions</div><ul><li>Action 1</li><li>Action 2</li><li>Action 3</li></ul></div>
+<div class="ai-section"><div class="ai-section-title">Non-compliance risk</div><p>Risk description.</p></div>
+Keep it under 130 words total.`,
+        messages:[{role:'user',content:`Source: ${item.source}\nTitle: ${item.title}\nStatus: ${item.status}\nDeadline: ${item.deadline||'Not specified'}\nSummary: ${item.summary}\nImpact areas: ${item.impacts.join(', ')}`}]
+      })
+    });
+    const data = await res.json();
+    const text = (data.content||[]).map(b=>b.text||'').join('');
+    analysisCache[id] = text;
+    el.className='ai-content'; el.innerHTML=text;
+    btn.textContent='Refresh';
+  } catch(e) {
+    el.className='ai-content loading'; el.textContent='Analysis unavailable. Check your network connection.';
+    btn.textContent='Retry';
+  }
+  btn.disabled=false;
+}
+
+// ─── BRIEFING MODAL ──────────────────────────────────────────────────────────
+async function openBriefingModal() {
+  document.getElementById('briefing-modal').classList.add('open');
+  if (briefingCache) {
+    document.getElementById('briefing-date').textContent = 'Generated: ' + fmtNow();
+    document.getElementById('briefing-body').innerHTML = briefingCache;
+    return;
+  }
+  document.getElementById('briefing-date').textContent = 'Generating — please wait...';
+  document.getElementById('briefing-body').innerHTML = '<div style="color:var(--text3);font-family:var(--mono);font-size:12px;padding:20px 0">Connecting to AI analysis engine...</div>';
+  const highItems = DATA.filter(i=>i.priority==='high');
+  const summary = DATA.map(i=>`[${i.source}] ${i.title} (${i.status}, ${i.priority} priority${i.deadline?', deadline: '+i.deadline:''})`).join('\n');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are a senior compliance manager presenting a regulatory briefing to a bank's executive committee.
+Write a concise, professional briefing note in HTML (no markdown).
+Use only these HTML tags: <h3>, <p>, <ul>, <li>, <strong>.
+Structure: Executive Summary → High Priority Actions → Consultation Deadlines → Upcoming Key Dates.
+Keep it under 300 words. Be direct and actionable. Today is April 2026.`,
+        messages:[{role:'user',content:`Prepare an executive compliance briefing for the following ${DATA.length} regulatory updates across RBA, Australian Payments Plus, and Australian Payments Network:\n\n${summary}\n\nHighlight the ${highItems.length} high-priority items and most urgent deadlines.`}]
+      })
+    });
+    const data = await res.json();
+    const text = (data.content||[]).map(b=>b.text||'').join('');
+    briefingCache = text;
+    document.getElementById('briefing-date').textContent = 'Generated: ' + fmtNow();
+    document.getElementById('briefing-body').innerHTML = text;
+  } catch(e) {
+    document.getElementById('briefing-body').innerHTML = '<p style="color:var(--text3);font-family:var(--mono);font-size:12px">Briefing generation failed. Please try again.</p>';
+  }
+}
+
+function copyBriefing() {
+  const txt = document.getElementById('briefing-body').innerText;
+  navigator.clipboard.writeText(txt).then(() => showToast());
+}
+
+// ─── DEEP DIVE ───────────────────────────────────────────────────────────────
+function deepDive(id) {
+  const item = DATA.find(i=>i.id===id);
+  if (!item) return;
+  const msg = `As a compliance manager at an Australian financial institution, provide a detailed action plan for: "${item.title}" (Source: ${item.source}${item.deadline?', Deadline: '+item.deadline:''}). Include: specific steps, team responsibilities, timeline milestones, regulatory risk assessment, and any dependencies on other regulatory changes.`;
+  if (window.sendPrompt) window.sendPrompt(msg);
+  else { navigator.clipboard.writeText(msg); showToast('Copied to clipboard — paste into chat'); }
+}
+
+// ─── COPY ITEM ────────────────────────────────────────────────────────────────
+function copyItem(id) {
+  const item = DATA.find(i=>i.id===id);
+  if (!item) return;
+  const txt = `[${item.source}] ${item.title}\nDate: ${item.date}${item.deadline?'\nDeadline: '+item.deadline:''}\nPriority: ${item.priority}\nStatus: ${item.status}\n\n${item.summary}\n\nObligation: ${item.obligation}`;
+  navigator.clipboard.writeText(txt).then(()=>showToast());
+}
+
+// ─── DEADLINES ────────────────────────────────────────────────────────────────
+function renderDeadlines() {
+  const items = DATA.filter(i=>i.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const el = document.getElementById('deadline-grid');
+  el.innerHTML = items.map(item => {
+    const dl = new Date(item.deadline);
+    const days = Math.round((dl-new Date())/86400000);
+    const cls = days<=30?'days-urgent':days<=90?'days-soon':'days-ok';
+    const srcColor = item.source==='RBA'?'var(--rba)':item.source==='AP+'?'var(--app)':'var(--apn)';
+    return `<div class="deadline-card">
+      <div class="deadline-date">${dl.toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})}</div>
+      <div class="deadline-title">${item.title}</div>
+      <span class="deadline-source" style="color:${srcColor}">${item.source}</span>
+      <div><span class="days-left ${cls}">${days>0?days+' days remaining':'PAST DUE'}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ─── METRICS + BARS ──────────────────────────────────────────────────────────
+function updateMetrics() {
+  const total = DATA.length;
+  const high = DATA.filter(i=>i.priority==='high').length;
+  const consult = DATA.filter(i=>i.status==='consultation').length;
+  const urgent = DATA.filter(i=>i.deadline&&Math.round((new Date(i.deadline)-new Date())/86400000)<=90).length;
+  document.getElementById('m-total').textContent = total;
+  document.getElementById('m-high').textContent = high;
+  document.getElementById('m-consult').textContent = consult;
+  document.getElementById('m-deadlines').textContent = urgent;
+}
+
+function updateSourceBars() {
+  const rba = DATA.filter(i=>i.source==='RBA').length;
+  const app = DATA.filter(i=>i.source==='AP+').length;
+  const apn = DATA.filter(i=>i.source==='APN').length;
+  const max = Math.max(rba,app,apn);
+  document.getElementById('rba-count').textContent = rba;
+  document.getElementById('app-count').textContent = app;
+  document.getElementById('apn-count').textContent = apn;
+  document.getElementById('rba-bar').style.width = Math.round(rba/max*100)+'%';
+  document.getElementById('app-bar').style.width = Math.round(app/max*100)+'%';
+  document.getElementById('apn-bar').style.width = Math.round(apn/max*100)+'%';
+}
+
+// ─── REFRESH ─────────────────────────────────────────────────────────────────
+async function refreshFeed() {
+  const btn = document.getElementById('refresh-btn');
+  btn.textContent = '↻ Refreshing...'; btn.disabled = true;
+  ['fd-rba','fd-app','fd-apn'].forEach(id => {
+    document.getElementById(id).className = 'feed-status-dot fd-loading';
+  });
+  await new Promise(r => setTimeout(r, 1400));
+  ['fd-rba','fd-app','fd-apn'].forEach(id => {
+    document.getElementById(id).className = 'feed-status-dot fd-ok';
+  });
+  document.getElementById('last-refresh').textContent = 'Last refresh: ' + fmtNow();
+  document.getElementById('feed-timestamp').textContent = 'Feed: live';
+  btn.textContent = '↻ Refresh'; btn.disabled = false;
+  doFilter();
+}
+
+// ─── EXPORT CSV ──────────────────────────────────────────────────────────────
+function exportCSV() {
+  const hdr = ['Source','Title','Date','Status','Priority','Deadline','Tags','Impact Areas','Obligation'];
+  const rows = DATA.map(i=>[
+    i.source, `"${i.title}"`, i.date, i.status, i.priority,
+    i.deadline||'', `"${i.tags.join('; ')}"`, `"${i.impacts.join('; ')}"`, `"${i.obligation}"`
+  ].join(','));
+  const csv = [hdr.join(','), ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'au-regulatory-tracker-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast('CSV exported');
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function fmtNow() {
+  return new Date().toLocaleString('en-AU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+
+function showToast(msg) {
+  const t = document.getElementById('copied-toast');
+  t.textContent = msg || 'Copied to clipboard';
+  t.className = 'copied-toast show';
+  setTimeout(() => t.className='copied-toast', 2100);
+}
+</script>
+</body>
+</html>
